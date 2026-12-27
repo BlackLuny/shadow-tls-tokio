@@ -49,12 +49,14 @@ mod client;
 mod crypto;
 mod protocol;
 mod server;
+mod server_stream;
 mod stream;
 
 #[cfg(feature = "client")]
 pub use client::{ShadowTlsClient, ShadowTlsClientStream, TlsExtConfig, TlsNames};
 pub use protocol::V3Mode;
 pub use server::{
-    ClientHelloVerdict, ShadowTlsAccept, ShadowTlsDeferredAccept, ShadowTlsServer,
-    ShadowTlsServerStream, TlsAddrs, WildcardSNI,
+    ClientHelloVerdict, ShadowTlsAccept, ShadowTlsDeferredAccept, ShadowTlsServer, TlsAddrs,
+    WildcardSNI,
 };
+pub use server_stream::ShadowTlsServerStream;

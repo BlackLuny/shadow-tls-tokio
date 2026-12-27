@@ -50,10 +50,10 @@ rustls = { version = "=0.23.44", default-features = false, features = ["aws-lc-r
 tokio-rustls = { version = "0.26", default-features = false, optional = true }
 webpki-roots = { version = "1.0.10", optional = true }
 
-# Crypto — kept on the same RustCrypto generation (digest 0.11) as the rest of the
-# zfc/private_tun graph so sha1/sha2 are not compiled twice.
-hmac = "0.13"
-sha1 = "0.11"
+# Crypto. Every payload byte goes through HMAC-SHA1, and aws-lc has assembly for CPUs
+# without SHA instructions. sha2 only derives keys; it stays on the same RustCrypto
+# generation (digest 0.11) as the rest of the zfc/private_tun graph.
+aws-lc-rs = { version = "1", default-features = false, features = ["aws-lc-sys"] }
 sha2 = "0.11"
 
 # Utilities

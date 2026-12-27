@@ -1,20 +1,23 @@
 //! Cryptographic utilities for ShadowTLS protocol.
 
-use hmac::{KeyInit, Mac};
+use aws_lc_rs::hmac;
 use sha2::{Digest, Sha256};
 
 use crate::protocol::HMAC_SIZE;
 
 /// HMAC wrapper for ShadowTLS authentication.
 #[derive(Clone)]
-pub struct Hmac(hmac::Hmac<sha1::Sha1>);
+pub struct Hmac(hmac::Context);
 
 impl Hmac {
     /// Create a new HMAC instance with password and initial data.
     #[inline]
     pub fn new(password: &str, init_data: (&[u8], &[u8])) -> Self {
-        let mut hmac: hmac::Hmac<sha1::Sha1> =
-            hmac::Hmac::new_from_slice(password.as_bytes()).expect("unable to build hmac instance");
+        let key = hmac::Key::new(
+            hmac::HMAC_SHA1_FOR_LEGACY_USE_ONLY,
+            password.as_bytes(),
+        );
+        let mut hmac = hmac::Context::with_key(&key);
         hmac.update(init_data.0);
         hmac.update(init_data.1);
         Self(hmac)
@@ -29,10 +32,9 @@ impl Hmac {
     /// Finalize and return the first 4 bytes of the HMAC.
     #[inline]
     pub fn finalize(&self) -> [u8; HMAC_SIZE] {
-        let hmac = self.0.clone();
-        let hash = hmac.finalize().into_bytes();
+        let tag = self.0.clone().sign();
         let mut res = [0; HMAC_SIZE];
-        res.copy_from_slice(&hash[..HMAC_SIZE]);
+        res.copy_from_slice(&tag.as_ref()[..HMAC_SIZE]);
         res
     }
 
